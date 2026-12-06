@@ -1,0 +1,38 @@
+# Main Version Creation Steps – Tenant Stack
+
+## 1. `.env` Configuration
+
+```env
+APP_NAME="Tenant Stack"
+APP_ENV=local
+APP_KEY=base64:pQQU6oTd6KI2PmFxsPe/t1rt6aKZfz5fw+UMLplCYMU=
+APP_DEBUG=false
+APP_TIMEZONE=UTC
+APP_URL="http://localhost"
+
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_US
+
+LOG_CHANNEL=stack
+LOG_LEVEL=error
+
+DB_CONNECTION=mysql
+DB_HOST="127.0.0.1"
+DB_PORT="3306"
+DB_USERNAME=test
+DB_PASSWORD=test
+DB_DATABASE=test
+
+SESSION_DRIVER=file
+SESSION_LIFETIME=120
+CACHE_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=database
+
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS="noreply@example.com"
+MAIL_FROM_NAME="${APP_NAME}"
+
+VITE_APP_NAME="${APP_NAME}"
+```

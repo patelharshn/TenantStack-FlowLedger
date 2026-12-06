@@ -1,0 +1,23 @@
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/installed
+/storage/*.key
+# /vendor
+# .env
+/.fleet
+/.idea
+/.vscode
+/vendor
+/.env
+/q-dev-chat-2026-05-28.md
+/q-dev-chat-v2-2026-05-28.md
+/q-dev-chat-v3-2026-05-28.md
+/q-dev-chat-v4-2026-05-28.md
+/q-dev-chat-v5-2026-05-29.md
+/q-dev-chat-v6-2026-06-01.md
+/q-dev-chat-v7-2026-06-01.md
+
+

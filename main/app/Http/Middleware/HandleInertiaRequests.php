@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Illuminate\Http\Request;
+use Inertia\Middleware;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\File;
+
+class HandleInertiaRequests extends Middleware
+{
+    /**
+     * The root template that is loaded on the first page visit.
+     *
+     * @var string
+     */
+    protected $rootView = 'app';
+
+    /**
+     * Determine the current asset version.
+     */
+    public function version(Request $request): string|null
+    {
+        return parent::version($request);
+    }
+
+    /**
+     * Define the props that are shared by default.
+     *
+     * @return array<string, mixed>
+     */
+    public function share(Request $request): array
+    {
+        if (!$this->isInstalled()) {
+            return parent::share($request);
+        }
+        $locale = $request->user()->lang ?? $this->getSuperAdminLang();
+        app()->setLocale($locale);
+
+        $languageFile = resource_path('lang/language.json');
+        $defaultLanguages = [];
+        if (file_exists($languageFile)) {
+            $languages = json_decode(file_get_contents($languageFile), true) ?? [];
+            $defaultLanguages = array_values($languages);
+        }
+
+        return [
+            ...parent::share($request),
+            'auth' => [
+                'user' => $request->user()
+                    ? array_merge(
+                        $request->user()->toArray(),
+                        [
+                            'permissions' => $this->getUserPermissions($request->user()),
+                            'roles' => $this->getUserRoles($request->user()),
+                        ]
+                    )
+                    : [],
+                'impersonating' => $request->session()->has('impersonator_id'),
+                'lang' => $locale,
+            ],
+            'flash' => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ],
+            'adminAllSetting' =>   $request->user() ?  getAdminAllSetting() : getAdminAllSetting(),
+            'companyAllSetting' => $request->user() ? getCompanyAllSetting($request->user()->id) : getAdminAllSetting(),
+            'isSaas' => isSaaS(),
+            'imageUrlPrefix' =>  getImageUrlPrefix(),
+            'currencies' => config('default_currency.currencies', []),
+            'defaultLanguages' => $defaultLanguages,
+        ];
+    }
+
+    public function onException($request, $exception)
+    {
+        if ($exception instanceof AuthorizationException) {
+            return redirect()->route('users.index')->with('error', 'Permission denied');
+        }
+
+        return parent::onException($request, $exception);
+    }
+
+    /**
+     * Get user permissions (placeholder - implement based on your permission system)
+     */
+    private function getUserPermissions($user): array
+    {
+        if (method_exists($user, 'getAllPermissions')) {
+            return $user->getAllPermissions()->pluck('name')->toArray();
+        }
+        return [];
+    }
+
+    private function getUserRoles($user): array
+    {
+        if (method_exists($user, 'getRoleNames')) {
+            return $user->getRoleNames()->toArray();
+        }
+        return [];
+    }
+
+    /**
+     * Get default language if user lang is not set
+     */
+    private function getSuperAdminLang(): string
+    {
+        return admin_setting('defaultLanguage') ? admin_setting('defaultLanguage') : 'en';
+    }
+
+    private function isInstalled(): bool
+    {
+        return File::exists(storage_path('installed'));
+    }
+}

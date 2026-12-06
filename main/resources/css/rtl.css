@@ -1,0 +1,19 @@
+/* RTL support.
+ * Direction is set on <html dir="rtl"> by BrandProvider; layout uses Tailwind logical
+ * utilities (ms/me/ps/pe/start/end, border-s/e, text-start/end), so no overrides are needed.
+ * Only direction-aware icon mirroring lives here. */
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+/* Automatically rotate directional left/right arrows and chevrons 180deg in RTL mode */
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-left,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-chevrons-left,
+[dir="rtl"] .lucide-chevrons-right,
+[dir="rtl"] .lucide-move-left,
+[dir="rtl"] .lucide-move-right {
+  transform: rotate(180deg);
+}
