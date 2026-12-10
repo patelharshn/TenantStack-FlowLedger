@@ -38,17 +38,6 @@ class AuthApiController extends Controller
             $user->tokens()->delete();
             $token = $user->createToken('api-token')->plainTextToken;
 
-            $module_name = $request->module;
-            if (!empty($module_name)) {
-                if ($module_name == 'Hrm' && in_array($user->type, $user->not_emp_type)) {
-                    return $this->errorResponse('Staff members are the only ones allowed to log in to this application.');
-                }
-                $module_status = Module_is_active($module_name,  $user->created_by);
-                if ($module_status != true) {
-                    return $this->errorResponse('Your Add-on Is Not Activated!');
-                }
-            }
-
             $data = ['user' => $this->getUserArray($user->id), 'token' => $token, 'type' => 'bearer'];
 
             return $this->successResponse($data, 'User retrieved successfully.');

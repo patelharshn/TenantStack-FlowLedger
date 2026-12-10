@@ -10,7 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import InputError from '@/components/ui/input-error';
 import { RoleEditProps } from './types';
-import { getPackageAlias } from '@/utils/helpers';
 import { useState } from 'react';
 
 export default function Edit() {
@@ -58,7 +57,7 @@ export default function Edit() {
     };
 
     const filteredFeatures = Object.keys(permissions).filter(addOn =>
-        getPackageAlias(addOn)?.toLowerCase().includes(searchTerm.toLowerCase())
+        addOn.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
@@ -114,7 +113,7 @@ export default function Edit() {
                                 <TabsList className="mb-3 w-full justify-start overflow-x-auto overflow-y-hidden h-auto p-1">
                                     {filteredFeatures.map((addOn) => (
                                         <TabsTrigger key={addOn} value={addOn} className="capitalize whitespace-nowrap flex-shrink-0">
-                                            {getPackageAlias(addOn)}
+                                            {addOn}
                                         </TabsTrigger>
                                     ))}
 

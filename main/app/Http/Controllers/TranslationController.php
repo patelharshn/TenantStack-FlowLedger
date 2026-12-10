@@ -118,7 +118,6 @@ class TranslationController extends Controller
             return Inertia::render('languages/manage', [
                 'currentLanguage' => $currentLanguage,
                 'translations' => $paginationData,
-                'enabledPackages' => [],
                 'availableLanguages' => $availableLanguages,
                 'isCurrentLanguageEnabled' => $isCurrentLanguageEnabled,
                 'filters' => ['search' => $search]
@@ -158,16 +157,6 @@ class TranslationController extends Controller
         } else {
             return response()->json(['error' => __('Permission denied')], 403);
         }
-    }
-
-    public function getPackageTranslations(Request $request, $locale, $packageName)
-    {
-        return response()->json(['translations' => []]);
-    }
-
-    public function updatePackageTranslations(Request $request, $locale, $packageName)
-    {
-        return response()->json(['error' => __('Package translations not supported.')], 404);
     }
 
     public function createLanguage(Request $request)

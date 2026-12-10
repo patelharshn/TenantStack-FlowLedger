@@ -348,14 +348,6 @@ const downloadFile = (url: string): void => {
     document.body.removeChild(link);
   };
 
-const isPackageActive = (_packageName: string, _pageProps?: any): boolean => false;
-
-const getPackageFavicon = (_packageName: string, _pageProps?: any): string | undefined => undefined;
-
-const getPackageAlias = (packageName: string, _pageProps?: any): string => packageName;
-
-const adminPackages = (_pageProps?: any): string[] => [];
-
 export {
     formatDate,
     formatTime,
@@ -365,14 +357,10 @@ export {
     formatAdminCurrency,
     getCurrencySymbol,
     getAdminCurrencySymbol,
-    isPackageActive,
     getCompanySetting,
     getAdminSetting,
     formatStorage,
     formatFileSize,
-    getPackageFavicon,
-    getPackageAlias,
-    adminPackages,
     convertFileToBase64,
     getBase64FileExtension,
     downloadFile

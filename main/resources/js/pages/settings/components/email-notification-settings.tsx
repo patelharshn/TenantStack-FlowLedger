@@ -7,7 +7,7 @@ import { Mail, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
-import { getCompanySetting, getPackageAlias } from '@/utils/helpers';
+import { getCompanySetting } from '@/utils/helpers';
 interface Notification {
   id: number;
   module: string;
@@ -31,7 +31,6 @@ export default function EmailNotificationSettings({
   const { t } = useTranslation();
   const pageProps = usePage().props as any;
   const { notifications, auth } = pageProps;
-  const activatedPackages = auth?.user?.activatedPackages || [];
   const [isLoading, setIsLoading] = useState(false);
   const canEditNotifications = canEdit || auth?.user?.permissions?.includes('manage-email-notification-settings');
 
@@ -86,15 +85,13 @@ export default function EmailNotificationSettings({
       saving={isLoading}
     >
         {(() => {
-          const filteredModules = Object.keys(notifications || {}).filter(module =>
-            module.toLowerCase() === 'general' || activatedPackages.includes(module)
-          );
+          const filteredModules = Object.keys(notifications || {});
           return filteredModules.length > 0 ? (
             <Tabs defaultValue={filteredModules[0]}>
               <TabsList className="flex-wrap h-auto">
                 {filteredModules.map((module) => (
                   <TabsTrigger key={module} value={module} className="capitalize">
-                    {getPackageAlias(module)}
+                    {module}
                   </TabsTrigger>
                 ))}
               </TabsList>

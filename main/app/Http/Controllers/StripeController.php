@@ -8,7 +8,6 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\Request;
-use App\Events\StripePaymentStatus;
 use App\Services\StripeService;
 
 class StripeController extends Controller
@@ -108,11 +107,6 @@ class StripeController extends Controller
                         if ($coupon) {
                             recordCouponUsage($coupon->id, $request->user_id, $request->order_id);
                         }
-                    }
-
-                    try {
-                        StripePaymentStatus::dispatch($plan, 'Subscription', $order);
-                    } catch (\Exception $e) {
                     }
 
                     return redirect()->route('plans.index')->with('success', __('Plan activated Successfully!'));

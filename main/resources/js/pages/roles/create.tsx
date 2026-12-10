@@ -10,7 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import InputError from '@/components/ui/input-error';
 import { RoleCreateProps } from './types';
-import { getPackageAlias } from '@/utils/helpers';
 import { useState } from 'react';
 
 export default function Create() {
@@ -58,7 +57,7 @@ export default function Create() {
     };
 
     const filteredFeatures = Object.keys(permissions).filter(addOn =>
-        getPackageAlias(addOn)?.toLowerCase().includes(searchTerm.toLowerCase())
+        addOn.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
@@ -113,7 +112,7 @@ export default function Create() {
                                 <TabsList className="mb-3 w-full justify-start overflow-x-auto overflow-y-hidden h-auto p-1">
                                     {filteredFeatures.map((addOn) => (
                                         <TabsTrigger key={addOn} value={addOn} className="capitalize whitespace-nowrap flex-shrink-0">
-                                            {getPackageAlias(addOn)}
+                                            {addOn}
                                         </TabsTrigger>
                                     ))}
                                 </TabsList>

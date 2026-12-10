@@ -2,8 +2,6 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use App\Events\DefaultData;
-use App\Events\GivePermissionToRole;
 use App\Models\Setting;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
@@ -160,20 +158,6 @@ if (!function_exists('getImageUrlPrefix')) {
             default:
                 return url('/storage/media/');
         }
-    }
-}
-
-if (!function_exists('ActivatedModule')) {
-    function ActivatedModule($user_id = null)
-    {
-        return [];
-    }
-}
-
-if (!function_exists('Module_is_active')) {
-    function Module_is_active($module, $user_id = null)
-    {
-        return false;
     }
 }
 
@@ -625,13 +609,6 @@ if (!function_exists('delete_file')) {
     }
 }
 
-
-if (!function_exists('ModuleAliasName')) {
-    function ModuleAliasName($moduleName)
-    {
-        return $moduleName;
-    }
-}
 
 if (!function_exists('parseBrowserData')) {
     function parseBrowserData(string $userAgent): array

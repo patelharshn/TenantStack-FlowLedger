@@ -15,7 +15,6 @@ import { Edit, Mail } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { FilterButton } from '@/components/ui/filter-button';
 import NoRecordsFound from '@/components/no-records-found';
-import { getPackageAlias } from '@/utils/helpers';
 
 interface EmailTemplate {
     id: number;
@@ -108,7 +107,7 @@ export default function Index() {
             key: 'module_name',
             header: t('Module'),
             sortable: true,
-            render: (value: string) => (value ? getPackageAlias(value) : '-')
+            render: (value: string) => (value ? value : '-')
         },
         {
             key: 'actions',

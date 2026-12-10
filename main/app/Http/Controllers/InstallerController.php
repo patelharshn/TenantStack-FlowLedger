@@ -132,6 +132,8 @@ class InstallerController extends Controller
             Cache::forget('admin_settings_public');
             Cache::forget('company_user_theme');
 
+            $this->ensureStorageLink();
+
             return redirect()->route('installer.final');
         } catch (\Exception $e) {
             \Log::error('Database setup failed: ' . $e->getMessage());
@@ -155,6 +157,30 @@ class InstallerController extends Controller
         ];
 
         return Inertia::render('Installer/Final', compact('credentials'));
+    }
+
+    /**
+     * Create the public/storage link so uploaded files are reachable.
+     * A failure is logged and never stops the installation.
+     */
+    private function ensureStorageLink()
+    {
+        try {
+            File::ensureDirectoryExists(storage_path('app/public'));
+
+            $link = public_path('storage');
+
+            // A broken link (for example copied from another server) must be replaced
+            if (is_link($link) && !file_exists($link)) {
+                @unlink($link);
+            }
+
+            if (!file_exists($link) && !is_link($link)) {
+                Artisan::call('storage:link');
+            }
+        } catch (\Throwable $e) {
+            \Log::warning('Storage link could not be created: ' . $e->getMessage());
+        }
     }
 
     private function checkRequirements()

@@ -10,7 +10,6 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\ChangePasswordRequest;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use App\Events\CreateUser;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Session;
@@ -91,9 +90,6 @@ class UserController extends Controller
             }
 
             $user->assignRole($role);
-
-            // Dispatch event for packages to handle their fields
-            CreateUser::dispatch($request, $user);
 
             // Send welcome email
             $newUserNotice = company_setting('New User')

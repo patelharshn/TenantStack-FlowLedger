@@ -137,8 +137,6 @@ Route::middleware(['auth', 'verified', 'account.enabled', 'plan.active'])->group
     // Language management routes
     Route::get('/languages/manage', [TranslationController::class, 'manage'])->name('languages.manage');
     Route::post('/languages/{locale}/update', [TranslationController::class, 'updateTranslations'])->name('languages.update');
-    Route::get('/languages/{locale}/package/{packageName}', [TranslationController::class, 'getPackageTranslations'])->name('languages.package.translations');
-    Route::post('/languages/{locale}/package/{packageName}/update', [TranslationController::class, 'updatePackageTranslations'])->name('languages.package.update');
     Route::post('/languages/create', [TranslationController::class, 'createLanguage'])->name('languages.create');
     Route::delete('/languages/{languageCode}', [TranslationController::class, 'deleteLanguage'])->name('languages.delete');
     Route::patch('/languages/{languageCode}/toggle', [TranslationController::class, 'toggleLanguageStatus'])->name('languages.toggle');

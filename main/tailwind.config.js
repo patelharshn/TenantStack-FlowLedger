@@ -4,7 +4,6 @@ module.exports = {
   content: [
       "./resources/views/**/*.blade.php",
       "./resources/js/**/*.tsx",
-      "./packages/tenantstack/*/src/Resources/js/**/*.tsx",
   ],
   prefix: "",
   theme: {

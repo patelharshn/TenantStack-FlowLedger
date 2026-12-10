@@ -40,7 +40,7 @@ class RoleController extends Controller
             $allPermissions = Auth::user()->getAllPermissions()->where('module', '!=', 'plans')->select('id', 'name', 'label', 'add_on', 'module');
             $permissions = $allPermissions->groupBy('add_on')
                 ->filter(function ($addOnPermissions, $addOn) {
-                    return $addOn === 'general' || Module_is_active($addOn);
+                    return $addOn === 'general';
                 })
                 ->map(function ($addOnPermissions) {
                     return $addOnPermissions->groupBy('module');
@@ -74,7 +74,7 @@ class RoleController extends Controller
             $allPermissions = Auth::user()->getAllPermissions()->where('module', '!=', 'plans')->select('id', 'name', 'label', 'add_on', 'module','editable');
             $permissions = $allPermissions->groupBy('add_on')
                 ->filter(function ($addOnPermissions, $addOn) {
-                    return $addOn === 'general' || Module_is_active($addOn);
+                    return $addOn === 'general';
                 })
                 ->map(function ($addOnPermissions) {
                     return $addOnPermissions->groupBy('module');

@@ -9,7 +9,6 @@ use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Events\PaypalPaymentStatus;
 use App\Services\PaypalPaymentService;
 
 class PaypalController extends Controller
@@ -102,11 +101,6 @@ class PaypalController extends Controller
                             if ($coupon) {
                                 recordCouponUsage($coupon->id, $user->id, $request->order_id);
                             }
-                        }
-
-                        try {
-                            PaypalPaymentStatus::dispatch($plan, 'Subscription', $order);
-                        } catch (\Exception $exception) {
                         }
 
                         $order->txn_id = $response['transaction_id'];

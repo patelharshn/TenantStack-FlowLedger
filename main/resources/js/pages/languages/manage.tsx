@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Search, Save, RefreshCw, Globe, Edit3, Package, Trash2, Power, Lock } from 'lucide-react';
+import { Search, Save, RefreshCw, Globe, Edit3, Trash2, Power, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { TranslationItem } from '@/components/ui/translation-item';
 import { Pagination } from '@/components/ui/pagination';
@@ -44,10 +44,6 @@ interface LanguageManageProps {
         to: number;
         total: number;
     };
-    enabledPackages: Array<{
-        package_name: string;
-        name: string;
-    }>;
     availableLanguages: Array<{
         code: string;
         name: string;
@@ -71,7 +67,6 @@ const getCountryFlag = (countryCode: string): string => {
 export default function LanguageManage({ 
     currentLanguage, 
     translations: paginatedTranslations,
-    enabledPackages,
     availableLanguages,
     isCurrentLanguageEnabled,
     filters
@@ -79,16 +74,11 @@ export default function LanguageManage({
     const { t } = useTranslation();
     const [selectedLanguage, setSelectedLanguage] = useState(currentLanguage);
     const [translations, setTranslations] = useState<Record<string, string>>({});
-    const [packageTranslations, setPackageTranslations] = useState<Record<string, Record<string, string>>>({});
-    const [packagePaginationData, setPackagePaginationData] = useState<Record<string, any>>({});
     const [searchTerm, setSearchTerm] = useState(filters.search || '');
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-    const [activeSource, setActiveSource] = useState('general');
-    const [loadingPackages, setLoadingPackages] = useState<Record<string, boolean>>({});
-    const [sourceSearchTerm, setSourceSearchTerm] = useState('');
     const [showFilters, setShowFilters] = useState(false);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [showUnsavedConfirm, setShowUnsavedConfirm] = useState(false);
@@ -103,32 +93,15 @@ export default function LanguageManage({
             flag: getCountryFlag(lang.countryCode)
         }));
 
-    // Get current translations based on active source
-    // Get current translations based on active source - now purely for checking if we have data to map
-    // The actual values should come from the state: translations or packageTranslations
     const currentTranslationsKeys = useMemo(() => {
-        if (activeSource === 'general') {
-            return Object.keys(paginatedTranslations.data || {});
-        } else {
-            const packageData = packagePaginationData[activeSource]?.data || {};
-            return Object.keys(packageData);
-        }
-    }, [paginatedTranslations.data, packagePaginationData, activeSource]);
+        return Object.keys(paginatedTranslations.data || {});
+    }, [paginatedTranslations.data]);
 
     // Sync state when props/pagination data changes
     useEffect(() => {
         setTranslations(paginatedTranslations.data || {});
     }, [paginatedTranslations.data]);
 
-    useEffect(() => {
-        if (activeSource !== 'general' && packagePaginationData[activeSource]?.data) {
-             setPackageTranslations(prev => ({
-                ...prev,
-                [activeSource]: packagePaginationData[activeSource].data
-            }));
-        }
-    }, [packagePaginationData, activeSource]);
-    
     // Handle search with debounce
     const handleSearch = () => {
         const params = new URLSearchParams(window.location.search);
@@ -140,22 +113,10 @@ export default function LanguageManage({
 
     useEffect(() => {
         const timeoutId = setTimeout(() => {
-            if (activeSource === 'general') {
-                handleSearch();
-            } else if (searchTerm !== '') {
-                // Only reload package translations if there's a search term
-                loadPackageTranslations(activeSource, 1, searchTerm);
-            }
+            handleSearch();
         }, 500);
         return () => clearTimeout(timeoutId);
     }, [searchTerm]);
-
-    // Reload package translations when language changes
-    useEffect(() => {
-        if (activeSource !== 'general') {
-            loadPackageTranslations(activeSource, 1, searchTerm);
-        }
-    }, [selectedLanguage]);
 
     // Load translations for selected language
     const loadLanguageTranslations = async (languageCode: string) => {
@@ -201,64 +162,11 @@ export default function LanguageManage({
         setPendingLanguageChange(null);
     };
 
-    // Load package translations
-    const loadPackageTranslations = async (packageName: string, page: number = 1, search: string = '') => {
-        setLoadingPackages(prev => ({ ...prev, [packageName]: true }));
-        try {
-            const params = new URLSearchParams({ page: page.toString() });
-            if (search) params.set('search', search);
-            
-            const response = await fetch(`${route('languages.package.translations', { locale: selectedLanguage, packageName })}?${params}`);
-            if (response.ok) {
-                const data = await response.json();
-                // Always update pagination data for the current request
-                setPackagePaginationData(prev => ({
-                    ...prev,
-                    [packageName]: {
-                        ...data.translations,
-                        current_page: parseInt(page.toString()),
-                        search: search
-                    }
-                }));
-                setPackageTranslations(prev => ({
-                    ...prev,
-                    [packageName]: data.translations?.data || {}
-                }));
-            }
-        } catch (error) {
-            toast.error('Failed to load package translations');
-        } finally {
-            setLoadingPackages(prev => ({ ...prev, [packageName]: false }));
-        }
-    };
-
-    // Handle source change
-    const handleSourceChange = (value: string) => {
-        setActiveSource(value);
-        setSearchTerm(''); // Clear search when switching sources
-        if (value !== 'general') {
-            // Always reload package data when switching sources
-            loadPackageTranslations(value, 1, '');
-        }
-    };
-
     // Handle translation value change
     const handleTranslationChange = (key: string, value: string) => {
         setTranslations(prev => ({
             ...prev,
             [key]: value
-        }));
-        setHasChanges(true);
-    };
-
-    // Handle package translation change
-    const handlePackageTranslationChange = (packageName: string, key: string, value: string) => {
-        setPackageTranslations(prev => ({
-            ...prev,
-            [packageName]: {
-                ...prev[packageName],
-                [key]: value
-            }
         }));
         setHasChanges(true);
     };
@@ -316,36 +224,19 @@ export default function LanguageManage({
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            if (activeSource === 'general') {
-                const response = await fetch(route('languages.update', selectedLanguage), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-                    },
-                    body: JSON.stringify({ translations })
-                });
-                if (response.ok) {
-                    toast.success(t('Translations saved successfully'));
-                    setHasChanges(false);
-                } else {
-                    toast.error(t('Failed to save translations'));
-                }
+            const response = await fetch(route('languages.update', selectedLanguage), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                },
+                body: JSON.stringify({ translations })
+            });
+            if (response.ok) {
+                toast.success(t('Translations saved successfully'));
+                setHasChanges(false);
             } else {
-                const response = await fetch(route('languages.package.update', { locale: selectedLanguage, packageName: activeSource }), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-                    },
-                    body: JSON.stringify({ translations: packageTranslations[activeSource] })
-                });
-                if (response.ok) {
-                    toast.success(t('Package translations saved successfully'));
-                    setHasChanges(false);
-                } else {
-                    toast.error(t('Failed to save package translations'));
-                }
+                toast.error(t('Failed to save translations'));
             }
         } catch (error) {
             toast.error(t('Failed to save translations'));
@@ -416,7 +307,7 @@ export default function LanguageManage({
                     <Card className="lg:col-span-1">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-lg font-semibold">
-                                <Package className="h-4 w-4" />
+                                <Globe className="h-4 w-4" />
                                 {t('Translation Source')}
                             </CardTitle>
                             <CardDescription>
@@ -424,48 +315,16 @@ export default function LanguageManage({
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                            <div className="relative mb-3">
-                                <Search className="absolute start-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    placeholder="Search packages..."
-                                    value={sourceSearchTerm}
-                                    onChange={(e) => setSourceSearchTerm(e.target.value)}
-                                    className="ps-8"
-                                />
-                            </div>
                             <div className="max-h-[85vh] overflow-auto scrollbar-hover-only">
                                 <Button
-                                variant={activeSource === 'general' ? "default" : "ghost"}
+                                variant="default"
                                 className="w-full justify-start gap-2"
-                                onClick={() => handleSourceChange('general')}
                                 disabled={isLoading}
                             >
                                 <Globe className="h-4 w-4" />
                                 <span>{t('General')}</span>
-                                {activeSource === 'general' && (
-                                    <Edit3 className="h-3 w-3 ms-auto" />
-                                )}
+                                <Edit3 className="h-3 w-3 ms-auto" />
                             </Button>
-                            {enabledPackages
-                                .filter(pkg => 
-                                    pkg.name.toLowerCase().includes(sourceSearchTerm.toLowerCase()) ||
-                                    pkg.package_name.toLowerCase().includes(sourceSearchTerm.toLowerCase())
-                                )
-                                .map((pkg) => (
-                                <Button
-                                    key={pkg.package_name}
-                                    variant={activeSource === pkg.package_name ? "default" : "ghost"}
-                                    className="w-full justify-start gap-2"
-                                    onClick={() => handleSourceChange(pkg.package_name)}
-                                    disabled={isLoading}
-                                >
-                                    <Package className="h-4 w-4" />
-                                    <span>{pkg.name}</span>
-                                    {activeSource === pkg.package_name && (
-                                        <Edit3 className="h-3 w-3 ms-auto" />
-                                    )}
-                                </Button>
-                            ))}
                             </div>
                         </CardContent>
                     </Card>
@@ -486,13 +345,7 @@ export default function LanguageManage({
                                     <SearchInput
                                         value={searchTerm}
                                         onChange={setSearchTerm}
-                                        onSearch={(clearSearch = false) => {
-                                            if (activeSource === 'general') {
-                                                handleSearch();
-                                            } else {
-                                                loadPackageTranslations(activeSource, 1, clearSearch ? '' : searchTerm);
-                                            }
-                                        }}
+                                        onSearch={() => handleSearch()}
                                         placeholder={t('Search translations...')}
                                     />
                                     <Select value={selectedLanguage} onValueChange={handleLanguageChange}>
@@ -524,7 +377,7 @@ export default function LanguageManage({
                             </div>
                         </CardHeader>
                         <CardContent>
-                            {activeSource === 'general' && (
+                            {(
                                 <div>
                                     {isLoading ? (
                                         <div className="flex items-center justify-center py-8">
@@ -553,7 +406,7 @@ export default function LanguageManage({
                                             </div>
                                         </div>
                                     )}
-                                    {activeSource === 'general' && paginatedTranslations.last_page > 1 && (
+                                    {paginatedTranslations.last_page > 1 && (
                                         <div className="mt-4">
                                              <Pagination
                                                 data={paginatedTranslations}
@@ -562,52 +415,6 @@ export default function LanguageManage({
                                             />
                                         </div>
                                     )}
-                                </div>
-                            )}
-                            
-                            {activeSource !== 'general' && (
-                                <div>
-                                    {loadingPackages[activeSource] ? (
-                                        <div className="flex items-center justify-center py-8">
-                                            <RefreshCw className="h-6 w-6 animate-spin" />
-                                            <span className="ms-2">{t('Loading package translations...')}</span>
-                                        </div>
-                                    ) : !packageTranslations[activeSource] || Object.keys(packageTranslations[activeSource]).length === 0 ? (
-                                        <div className="text-center py-8 text-muted-foreground">
-                                            <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                                            {t('No translations found for this package.')}
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <div className="border rounded-lg">
-                                                <div className="hidden md:grid grid-cols-5 gap-4 p-3 bg-muted/50 border-b font-medium text-sm">
-                                                    <div className="col-span-2">{t('Translation Key')}</div>
-                                                    <div className="col-span-3">{t('Translation Value')}</div>
-                                                </div>
-                                                <div className="max-h-[55vh] min-h-[16rem] overflow-y-auto overscroll-contain scrollbar-hover-only">
-                                                    {currentTranslationsKeys.map((key) => (
-                                                        <TranslationItem
-                                                            key={key}
-                                                            translationKey={key}
-                                                            value={packageTranslations[activeSource]?.[key] || ''}
-                                                            onChange={(k, v) => handlePackageTranslationChange(activeSource, k, v)}
-                                                        />
-                                                    ))}
-                                                </div>
-                                            </div>
-                                            {packagePaginationData[activeSource]?.last_page > 1 && (
-                                                <div className="mt-4">
-                                                    <Pagination
-                                                        data={packagePaginationData[activeSource] || {}}
-                                                        onPageChange={(page) => {
-                                                            loadPackageTranslations(activeSource, page, searchTerm);
-                                                        }}
-                                                    />
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
-
                                 </div>
                             )}
                         </CardContent>
