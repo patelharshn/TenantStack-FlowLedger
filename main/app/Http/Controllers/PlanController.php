@@ -74,6 +74,10 @@ class PlanController extends Controller
             $plan->description = $validated['description'] ?? null;
             $plan->number_of_users = $validated['number_of_users'];
             $plan->storage_limit = $validated['storage_limit'] * 1024 * 1024;
+            $plan->max_projects = $validated['max_projects'] ?? -1;
+            $plan->max_tasks = $validated['max_tasks'] ?? -1;
+            $plan->max_clients = $validated['max_clients'] ?? -1;
+            $plan->max_invoices = $validated['max_invoices'] ?? -1;
             $plan->status = $request->boolean('status', true);
             $plan->free_plan = $request->boolean('free_plan', false);
             $plan->package_price_yearly = $validated['package_price_yearly'];
@@ -119,6 +123,10 @@ class PlanController extends Controller
             $plan->description = $validated['description'] ?? null;
             $plan->number_of_users = $validated['number_of_users'];
             $plan->storage_limit = $validated['storage_limit'] * 1024 * 1024;
+            $plan->max_projects = $validated['max_projects'] ?? -1;
+            $plan->max_tasks = $validated['max_tasks'] ?? -1;
+            $plan->max_clients = $validated['max_clients'] ?? -1;
+            $plan->max_invoices = $validated['max_invoices'] ?? -1;
             $plan->status = $request->boolean('status', true);
             $plan->free_plan = $request->boolean('free_plan', false);
             $plan->package_price_yearly = $validated['package_price_yearly'];

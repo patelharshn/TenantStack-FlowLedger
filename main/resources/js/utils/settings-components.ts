@@ -5,6 +5,7 @@ const coreComponents = {
   'brand-settings': lazy(() => import('@/pages/settings/components/brand-settings')),
   'system-settings': lazy(() => import('@/pages/settings/components/system-settings')),
   'currency-settings': lazy(() => import('@/pages/settings/components/currency-settings')),
+  'invoice-settings': lazy(() => import('@/pages/settings/components/invoice-settings')),
   'seo-settings': lazy(() => import('@/pages/settings/components/seo-settings')),
   'storage-settings': lazy(() => import('@/pages/settings/components/storage-settings')),
   'email-settings': lazy(() => import('@/pages/settings/components/email-settings')),

@@ -58,6 +58,13 @@ class UserController extends Controller
     public function store(StoreUserRequest $request)
     {
         if(Auth::user()->can('create-users')){
+            if (Auth::user()->type != 'superadmin') {
+                $userLimit = canCreateUser();
+                if (!$userLimit['can_create']) {
+                    return redirect()->route('users.index')->with('error', $userLimit['message']);
+                }
+            }
+
             $validated = $request->validated();
             $validated['is_enable_login'] = $request->boolean('is_enable_login', true);
 

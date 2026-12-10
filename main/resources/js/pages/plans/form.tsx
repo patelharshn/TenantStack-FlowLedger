@@ -24,7 +24,10 @@ interface Plan {
     package_price_yearly: number;
     package_price_monthly: number;
     storage_limit: number;
-
+    max_projects: number;
+    max_tasks: number;
+    max_clients: number;
+    max_invoices: number;
     trial: boolean;
     trial_days: number;
 }
@@ -47,6 +50,10 @@ function PlanForm({ plan, isEdit = false }: Props) {
         number_of_users: plan?.number_of_users || 1,
         storage_limit: plan?.storage_limit || 0,
         total: plan?.storage_limit || 0,
+        max_projects: plan?.max_projects ?? -1,
+        max_tasks: plan?.max_tasks ?? -1,
+        max_clients: plan?.max_clients ?? -1,
+        max_invoices: plan?.max_invoices ?? -1,
         status: plan?.status ?? true,
         free_plan: plan?.free_plan ?? false,
         package_price_yearly: plan?.package_price_yearly || 0,
@@ -103,6 +110,30 @@ function PlanForm({ plan, isEdit = false }: Props) {
                                     setData('total', value);
                                 }} />
                                 <InputError message={errors.storage_limit} />
+                            </div>
+                            <div>
+                                <Label>{t('Max Projects')}</Label>
+                                <Input className="mt-2" type="number" min={-1} placeholder={t('Max Projects')} value={data.max_projects} onChange={(e) => setData('max_projects', e.target.value === '' ? -1 : parseInt(e.target.value))} />
+                                <p className="mt-1 text-xs text-muted-foreground">{t('Note: "-1" for Unlimited')}</p>
+                                <InputError message={errors.max_projects} />
+                            </div>
+                            <div>
+                                <Label>{t('Max Tasks')}</Label>
+                                <Input className="mt-2" type="number" min={-1} placeholder={t('Max Tasks')} value={data.max_tasks} onChange={(e) => setData('max_tasks', e.target.value === '' ? -1 : parseInt(e.target.value))} />
+                                <p className="mt-1 text-xs text-muted-foreground">{t('Note: "-1" for Unlimited')}</p>
+                                <InputError message={errors.max_tasks} />
+                            </div>
+                            <div>
+                                <Label>{t('Max Clients')}</Label>
+                                <Input className="mt-2" type="number" min={-1} placeholder={t('Max Clients')} value={data.max_clients} onChange={(e) => setData('max_clients', e.target.value === '' ? -1 : parseInt(e.target.value))} />
+                                <p className="mt-1 text-xs text-muted-foreground">{t('Note: "-1" for Unlimited')}</p>
+                                <InputError message={errors.max_clients} />
+                            </div>
+                            <div>
+                                <Label>{t('Max Invoices')}</Label>
+                                <Input className="mt-2" type="number" min={-1} placeholder={t('Max Invoices')} value={data.max_invoices} onChange={(e) => setData('max_invoices', e.target.value === '' ? -1 : parseInt(e.target.value))} />
+                                <p className="mt-1 text-xs text-muted-foreground">{t('Note: "-1" for Unlimited')}</p>
+                                <InputError message={errors.max_invoices} />
                             </div>
                         </div>
                     </SettingsCard>

@@ -107,6 +107,26 @@ class StripeService
     }
 
     /**
+     * Verify a Stripe Checkout session by its id (no PHP session needed).
+     * Returns the payment intent id when the session is paid, otherwise null.
+     */
+    public function verifySession(string $sessionId): ?string
+    {
+        try {
+            $stripe = new StripeClient($this->stripeSecret);
+            $checkoutSession = $stripe->checkout->sessions->retrieve($sessionId, []);
+
+            if (($checkoutSession->payment_status ?? '') === 'paid') {
+                return $checkoutSession->payment_intent ?: $checkoutSession->id;
+            }
+
+            return null;
+        } catch (Exception $exception) {
+            throw new Exception($exception->getMessage() ?? __('Payment verification failed.'));
+        }
+    }
+
+    /**
      * Helper to get correct unit amount for Stripe
      */
     private function stripeCheckoutUnitAmount(float $amount, string $currencyCode)

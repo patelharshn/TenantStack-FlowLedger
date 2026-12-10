@@ -15,7 +15,7 @@ export default function Settings() {
 
   // Group menu entries so the sidebar is scannable.
   const groupOf = (component: string): string => {
-    if (['brand-settings', 'system-settings', 'currency-settings', 'landing-page-settings'].includes(component)) return t('General');
+    if (['brand-settings', 'system-settings', 'currency-settings', 'invoice-settings', 'landing-page-settings'].includes(component)) return t('General');
     if (['email-settings', 'email-notification-settings'].includes(component)) return t('Communication');
     if (['bank-transfer-settings', 'stripe-settings', 'paypal-settings'].includes(component)) return t('Payments');
     if (['seo-settings', 'cookie-settings'].includes(component)) return t('Privacy & SEO');

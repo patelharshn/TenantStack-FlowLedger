@@ -22,7 +22,9 @@ class UpdaterController extends Controller
 
         return Inertia::render('Updater/Index', [
             'hasUpdates' => $hasUpdates,
-            'pendingMigrations' => $pendingMigrations
+            'pendingMigrations' => $pendingMigrations,
+            'version' => config('version.version'),
+            'releaseDate' => config('version.release_date'),
         ]);
     }
 

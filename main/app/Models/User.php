@@ -150,10 +150,44 @@ class User extends Authenticatable implements MustVerifyEmail
             'floatNumber' => admin_setting('floatNumber'),
             'currencySymbolSpace' => admin_setting('currencySymbolSpace'),
             'currencySymbolPosition' => admin_setting('currencySymbolPosition'),
+
+            // Invoice Settings
+            'invoice_prefix' => admin_setting('invoice_prefix') ?: 'INV-',
+            'quote_prefix' => admin_setting('quote_prefix') ?: 'QUO-',
+            'invoice_next_number' => admin_setting('invoice_next_number') ?: '1',
+            'quote_next_number' => admin_setting('quote_next_number') ?: '1',
+            'invoice_default_due_days' => admin_setting('invoice_default_due_days') ?: '30',
+            'invoice_default_terms' => admin_setting('invoice_default_terms') ?: 'Payment is due within the number of days stated on the invoice.',
+            'invoice_payment_methods' => admin_setting('invoice_payment_methods') ?: '',
         ];
         foreach($company_settings as $key => $value){
             if (!company_setting($key,$user_id)) {
                 setSetting($key, $value, $user_id);
+            }
+        }
+
+        // Default tax for the company's invoices
+        if (\Illuminate\Support\Facades\Schema::hasTable('taxes') && !\App\Models\Tax::where('created_by', $user_id)->exists()) {
+            $tax = \App\Models\Tax::create([
+                'name' => 'No Tax',
+                'rate' => 0,
+                'type' => 'percent',
+                'is_default' => true,
+                'creator_id' => $user_id,
+                'created_by' => $user_id,
+            ]);
+            setSetting('invoice_default_tax', $tax->id, $user_id);
+        }
+
+        // Starter task labels for the company
+        if (\Illuminate\Support\Facades\Schema::hasTable('labels') && !\App\Models\Label::where('created_by', $user_id)->exists()) {
+            foreach ([['Bug', '#ef4444'], ['Feature', '#3b82f6'], ['Improvement', '#10b981'], ['Urgent', '#f59e0b']] as $label) {
+                \App\Models\Label::create([
+                    'name' => $label[0],
+                    'color' => $label[1],
+                    'creator_id' => $user_id,
+                    'created_by' => $user_id,
+                ]);
             }
         }
     }
@@ -188,6 +222,10 @@ class User extends Authenticatable implements MustVerifyEmail
                 'edit-profile',
                 'change-password-profile',
             ])->get();
+
+            $permissions = $permissions->merge(
+                ModelsPermission::whereIn('name', \Database\Seeders\FlowLedgerPermissionSeeder::staffPermissions())->get()
+            );
 
             $staffRole->givePermissionTo($permissions);
         }

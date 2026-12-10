@@ -11,10 +11,16 @@ class NotificationsTableSeeder extends Seeder
     {
         $notifications = [
             'New User',
+            'Invoice Sent',
+            'Payment Received',
+            'Payment Reminder',
         ];
 
         $permissions = [
             'manage-users',
+            'send-invoices',
+            'record-payments',
+            'send-invoices',
         ];
 
         foreach ($notifications as $key => $n) {

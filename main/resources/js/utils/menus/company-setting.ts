@@ -1,4 +1,4 @@
-import { Palette, SettingsIcon, Mail, DollarSign, HardDrive, Search, Cookie, Trash2 } from 'lucide-react';
+import { Palette, SettingsIcon, Mail, DollarSign, HardDrive, Search, Cookie, Trash2, FileText } from 'lucide-react';
 
 export interface SettingMenuItem {
   order: number;
@@ -33,6 +33,14 @@ export const getCompanySettings = (t: (key: string) => string): SettingMenuItem[
     icon: DollarSign,
     permission: 'manage-currency-settings',
     component: 'currency-settings'
+  },
+  {
+    order: 45,
+    title: t('Invoice Settings'),
+    href: '#invoice-settings',
+    icon: FileText,
+    permission: 'manage-invoice-settings',
+    component: 'invoice-settings'
   },
   {
     order: 50,

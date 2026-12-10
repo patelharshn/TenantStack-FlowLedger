@@ -20,6 +20,10 @@ interface Plan {
     package_price_yearly: number;
     package_price_monthly: number;
     storage_limit: number;
+    max_projects: number;
+    max_tasks: number;
+    max_clients: number;
+    max_invoices: number;
     trial: boolean;
     trial_days: number;
     orders_count?: number;

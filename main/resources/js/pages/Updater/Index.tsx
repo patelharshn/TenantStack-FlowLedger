@@ -19,9 +19,11 @@ import {
 interface Props {
     hasUpdates: boolean;
     pendingMigrations: string[];
+    version: string;
+    releaseDate: string;
 }
 
-export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
+export default function UpdaterIndex({ hasUpdates, pendingMigrations, version, releaseDate }: Props) {
     const { t } = useTranslation();
     const [updating, setUpdating] = useState(false);
     const [completed, setCompleted] = useState(false);
@@ -164,6 +166,9 @@ export default function UpdaterIndex({ hasUpdates, pendingMigrations }: Props) {
                                             : hasUpdates
                                             ? `${pendingMigrations.length} ${t('Pending Updates')}`
                                             : t('System is up to date')}
+                                    </p>
+                                    <p className="text-xs text-[#6f7075] mt-1">
+                                        {t('Current version')}: v{version} ({releaseDate})
                                     </p>
                                 </div>
                                 <span className="hidden sm:inline-flex shrink-0 rounded-full bg-primary/20 border border-primary/60 px-2.5 py-1 text-xs font-semibold text-primary">

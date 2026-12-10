@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -30,6 +31,10 @@ class HomeController extends Controller
                         'package_price_monthly',
                         'package_price_yearly',
                         'storage_limit',
+                        'max_projects',
+                        'max_tasks',
+                        'max_clients',
+                        'max_invoices',
                         'trial',
                         'trial_days',
                     ]);
@@ -98,7 +103,32 @@ class HomeController extends Controller
         $totalUsers = User::where('created_by', $company->id)->count();
         $usedStorageKb = (int) round(Media::where('created_by', $company->id)->sum('size') / 1024);
 
+        $resourceUsage = [];
+        foreach ([
+            ['key' => 'projects', 'label' => 'Projects', 'table' => 'projects', 'field' => 'max_projects'],
+            ['key' => 'tasks', 'label' => 'Tasks', 'table' => 'tasks', 'field' => 'max_tasks'],
+            ['key' => 'clients', 'label' => 'Clients', 'table' => 'clients', 'field' => 'max_clients'],
+            ['key' => 'invoices', 'label' => 'Invoices', 'table' => 'invoices', 'field' => 'max_invoices'],
+        ] as $resource) {
+            if (!Schema::hasTable($resource['table'])) {
+                continue;
+            }
+
+            $query = DB::table($resource['table'])->where('created_by', $company->id);
+            if ($resource['table'] === 'invoices' && Schema::hasColumn('invoices', 'type')) {
+                $query->where('type', 'invoice');
+            }
+
+            $resourceUsage[] = [
+                'key' => $resource['key'],
+                'label' => $resource['label'],
+                'used' => $query->count(),
+                'limit' => (int) ($plan?->{$resource['field']} ?? -1),
+            ];
+        }
+
         return Inertia::render('dashboard', [
+            'resourceUsage' => $resourceUsage,
             'stats' => [
                 'total_users' => $totalUsers,
                 'active_users' => User::where('created_by', $company->id)->where('is_enable_login', true)->count(),

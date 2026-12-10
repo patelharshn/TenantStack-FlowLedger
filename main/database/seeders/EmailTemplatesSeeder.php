@@ -19,6 +19,9 @@ class EmailTemplatesSeeder extends Seeder
 
         $emailTemplate = [
             'New User',
+            'Invoice Sent',
+            'Payment Received',
+            'Payment Reminder',
         ];
 
         $defaultTemplate = [
@@ -774,6 +777,54 @@ class EmailTemplatesSeeder extends Seeder
                 ],
             ],
         ];
+
+        // Invoicing templates (same content is used for every language until translated)
+        $invoiceVariables = '{
+                    "App Name": "app_name",
+                    "Company Name": "company_name",
+                    "Client Name": "client_name",
+                    "Invoice Number": "invoice_number",
+                    "Amount": "amount",
+                    "Due Date": "due_date",
+                    "Payment Link": "payment_link"
+                  }';
+
+        $invoiceTemplates = [
+            'Invoice Sent' => [
+                'subject' => '{company_name} - Invoice {invoice_number}',
+                'message' => 'Please find attached <strong>{invoice_number}</strong> for <strong>{amount}</strong>, due on <strong>{due_date}</strong>.',
+                'button' => 'View &amp; Pay Online',
+            ],
+            'Payment Received' => [
+                'subject' => 'Payment received for {invoice_number}',
+                'message' => 'We have received your payment of <strong>{amount}</strong> for <strong>{invoice_number}</strong>. Thank you!',
+                'button' => 'View Invoice',
+            ],
+            'Payment Reminder' => [
+                'subject' => 'Payment reminder for {invoice_number}',
+                'message' => 'This is a friendly reminder that <strong>{invoice_number}</strong> with an outstanding balance of <strong>{amount}</strong> is due on <strong>{due_date}</strong>.',
+                'button' => 'Pay Now',
+            ],
+        ];
+
+        foreach ($invoiceTemplates as $templateName => $templateData) {
+            $html = '<div style="font-family:Segoe UI,Arial,Helvetica,sans-serif;background:#f4f6fb;padding:40px 20px;">'
+                . '<div style="max-width:700px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;">'
+                . '<div style="padding:30px 25px;color:#374151;line-height:1.6;">'
+                . '<p style="margin:0 0 15px;font-size:15px;">Hello <strong>{client_name}</strong>,</p>'
+                . '<p style="margin:0 0 20px;font-size:14px;">' . $templateData['message'] . '</p>'
+                . '<p style="margin:0;font-size:13px;color:#6b7280;">{company_name}</p>'
+                . '</div>'
+                . '<div style="text-align:center;padding:20px;">'
+                . '<a href="{payment_link}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;padding:12px 25px;border-radius:8px;font-size:14px;font-weight:500;">' . $templateData['button'] . '</a>'
+                . '</div></div></div>';
+
+            $defaultTemplate[$templateName] = [
+                'subject' => $templateData['subject'],
+                'variables' => $invoiceVariables,
+                'lang' => array_fill_keys(array_keys($defaultTemplate['New User']['lang']), $html),
+            ];
+        }
 
         foreach($emailTemplate as $eTemp)
         {

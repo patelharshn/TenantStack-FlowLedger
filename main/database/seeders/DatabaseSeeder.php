@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
 
         (new StripePermissionSeeder())->run();
         (new PaypalPermissionSeeder())->run();
+        (new FlowLedgerPermissionSeeder())->run();
 
         $userId = User::where('email', 'company@example.com')->first()->id;
         User::CompanySetting($userId);

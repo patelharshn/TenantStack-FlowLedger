@@ -11,10 +11,22 @@ use App\Http\Controllers\PaypalController;
 use App\Http\Controllers\PaypalSettingsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\CouponController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\TaxController;
+use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\RecurringInvoiceController;
+use App\Http\Controllers\PublicInvoiceController;
 use App\Http\Controllers\BankTransferPaymentController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\TaskListController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\LabelController;
+use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\EmailTemplateController;
@@ -51,6 +63,25 @@ Route::middleware(['auth', 'verified', 'account.enabled', 'plan.active'])->group
 
     Route::resource('roles', RoleController::class);
 
+    // Task manager routes (projects, task lists, tasks, labels, comments)
+    Route::resource('projects', ProjectController::class)->except(['create', 'edit']);
+    Route::patch('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
+    Route::post('projects/{project}/members', [ProjectController::class, 'members'])->name('projects.members');
+
+    Route::post('task-lists/reorder', [TaskListController::class, 'reorder'])->name('task-lists.reorder');
+    Route::resource('task-lists', TaskListController::class)->only(['store', 'update', 'destroy']);
+
+    Route::post('tasks/reorder', [TaskController::class, 'reorder'])->name('tasks.reorder');
+    Route::resource('tasks', TaskController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::post('tasks/{task}/move', [TaskController::class, 'move'])->name('tasks.move');
+    Route::patch('tasks/{task}/toggle-complete', [TaskController::class, 'toggleComplete'])->name('tasks.toggle-complete');
+    Route::patch('tasks/{task}/assign', [TaskController::class, 'assign'])->name('tasks.assign');
+    Route::post('tasks/{task}/attachments', [TaskController::class, 'storeAttachment'])->name('tasks.attachments.store');
+    Route::delete('task-attachments/{attachment}', [TaskController::class, 'destroyAttachment'])->name('tasks.attachments.destroy');
+
+    Route::resource('labels', LabelController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('task-comments', TaskCommentController::class)->only(['store', 'update', 'destroy']);
+
 
 
 
@@ -79,6 +110,7 @@ Route::middleware(['auth', 'verified', 'account.enabled', 'plan.active'])->group
     Route::post('settings/brand', [SettingController::class, 'updateBrandSettings'])->name('settings.brand.update');
     Route::post('settings/system', [SettingController::class, 'updateSystemSettings'])->name('settings.system.update');
     Route::post('settings/currency', [SettingController::class, 'updateCurrencySettings'])->name('settings.currency.update');
+    Route::post('settings/invoice', [SettingController::class, 'updateInvoiceSettings'])->name('settings.invoice.update');
     Route::post('settings/seo', [SettingController::class, 'updateSeoSettings'])->name('settings.seo.update');
     Route::post('settings/storage', [SettingController::class, 'updateStorageSettings'])->name('settings.storage.update');
     Route::post('settings/email', [SettingController::class, 'updateEmailSettings'])->name('settings.email.update');
@@ -121,6 +153,30 @@ Route::middleware(['auth', 'verified', 'account.enabled', 'plan.active'])->group
     Route::post('media/directories', [MediaController::class, 'createDirectory'])->name('media.directories.create');
     Route::patch('media/{id}/directory', [MediaController::class, 'updateMediaDirectory'])->name('media.directory.update');
 
+    // Invoicing routes (clients, items, taxes, invoices, quotes, recurring invoices)
+    Route::resource('clients', ClientController::class)->except(['create', 'show', 'edit']);
+    Route::resource('items', ItemController::class)->except(['create', 'show', 'edit']);
+    Route::resource('taxes', TaxController::class)->except(['create', 'show', 'edit']);
+
+    Route::resource('invoices', InvoiceController::class);
+    Route::post('invoices/{invoice}/send', [InvoiceController::class, 'send'])->name('invoices.send');
+    Route::post('invoices/{invoice}/mark-sent', [InvoiceController::class, 'markSent'])->name('invoices.mark-sent');
+    Route::post('invoices/{invoice}/duplicate', [InvoiceController::class, 'duplicate'])->name('invoices.duplicate');
+    Route::get('invoices/{invoice}/download', [InvoiceController::class, 'download'])->name('invoices.download');
+    Route::post('invoices/{invoice}/record-payment', [InvoiceController::class, 'recordPayment'])->name('invoices.record-payment');
+    Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])->name('invoices.cancel');
+
+    Route::resource('quotes', QuoteController::class)->parameters(['quotes' => 'invoice']);
+    Route::post('quotes/{invoice}/send', [QuoteController::class, 'send'])->name('quotes.send');
+    Route::post('quotes/{invoice}/mark-sent', [QuoteController::class, 'markSent'])->name('quotes.mark-sent');
+    Route::post('quotes/{invoice}/duplicate', [QuoteController::class, 'duplicate'])->name('quotes.duplicate');
+    Route::get('quotes/{invoice}/download', [QuoteController::class, 'download'])->name('quotes.download');
+    Route::post('quotes/{invoice}/convert', [QuoteController::class, 'convert'])->name('quotes.convert');
+    Route::patch('quotes/{invoice}/status', [QuoteController::class, 'updateStatus'])->name('quotes.status');
+
+    Route::resource('recurring-invoices', RecurringInvoiceController::class)->except(['create', 'show', 'edit']);
+    Route::patch('recurring-invoices/{recurring_invoice}/toggle-status', [RecurringInvoiceController::class, 'toggleStatus'])->name('recurring-invoices.toggle-status');
+
     // Stripe routes
     Route::prefix('stripe')->group(function () {
         Route::post('settings', [StripeSettingsController::class, 'update'])->name('stripe.settings.update');
@@ -143,6 +199,17 @@ Route::get('/translations/{locale}', [TranslationController::class, 'getTranslat
 Route::post('/cookie-consent-log', [SettingController::class, 'logCookieConsent'])->name('cookie.consent.log');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+// Public invoice share and payment links (token based, throttled)
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/invoice/{token}', [PublicInvoiceController::class, 'show'])->name('invoice.public');
+    Route::post('/invoice/{token}/accept', [PublicInvoiceController::class, 'accept'])->name('invoice.public.accept');
+    Route::post('/invoice/{token}/decline', [PublicInvoiceController::class, 'decline'])->name('invoice.public.decline');
+    Route::get('/pay/{token}', [PublicInvoiceController::class, 'pay'])->name('pay.show');
+    Route::post('/pay/{token}/stripe', [PublicInvoiceController::class, 'stripe'])->name('pay.stripe');
+    Route::post('/pay/{token}/paypal', [PublicInvoiceController::class, 'paypal'])->name('pay.paypal');
+    Route::get('/pay/{token}/status', [PublicInvoiceController::class, 'status'])->name('pay.status');
+});
 
 require __DIR__.'/installer.php';
 require __DIR__.'/updater.php';

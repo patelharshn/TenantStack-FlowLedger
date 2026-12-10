@@ -36,6 +36,10 @@ interface Plan {
     package_price_monthly: string | number;
     package_price_yearly: string | number;
     storage_limit: number;
+    max_projects?: number;
+    max_tasks?: number;
+    max_clients?: number;
+    max_invoices?: number;
     trial: boolean;
     trial_days?: number | null;
 }
@@ -829,6 +833,46 @@ function LandingContent({ plans = [], canRegister = true, landingSettings = {} }
                                                                     : t('Cloud Storage Included')}
                                                             </span>
                                                         </li>
+                                                        {plan.max_projects !== undefined && plan.max_projects !== null && (
+                                                            <li className="flex items-center gap-2.5">
+                                                                <Check className="h-4 w-4 text-primary shrink-0" />
+                                                                <span>
+                                                                    {plan.max_projects === -1
+                                                                        ? t('Unlimited Projects')
+                                                                        : `${plan.max_projects} ${t('Projects')}`}
+                                                                </span>
+                                                            </li>
+                                                        )}
+                                                        {plan.max_tasks !== undefined && plan.max_tasks !== null && (
+                                                            <li className="flex items-center gap-2.5">
+                                                                <Check className="h-4 w-4 text-primary shrink-0" />
+                                                                <span>
+                                                                    {plan.max_tasks === -1
+                                                                        ? t('Unlimited Tasks')
+                                                                        : `${plan.max_tasks} ${t('Tasks')}`}
+                                                                </span>
+                                                            </li>
+                                                        )}
+                                                        {plan.max_clients !== undefined && plan.max_clients !== null && (
+                                                            <li className="flex items-center gap-2.5">
+                                                                <Check className="h-4 w-4 text-primary shrink-0" />
+                                                                <span>
+                                                                    {plan.max_clients === -1
+                                                                        ? t('Unlimited Clients')
+                                                                        : `${plan.max_clients} ${t('Clients')}`}
+                                                                </span>
+                                                            </li>
+                                                        )}
+                                                        {plan.max_invoices !== undefined && plan.max_invoices !== null && (
+                                                            <li className="flex items-center gap-2.5">
+                                                                <Check className="h-4 w-4 text-primary shrink-0" />
+                                                                <span>
+                                                                    {plan.max_invoices === -1
+                                                                        ? t('Unlimited Invoices')
+                                                                        : `${plan.max_invoices} ${t('Invoices')}`}
+                                                                </span>
+                                                            </li>
+                                                        )}
                                                         <li className="flex items-center gap-2.5">
                                                             <Check className="h-4 w-4 text-primary shrink-0" />
                                                             <span>{t('Full Role & Permission Access')}</span>

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Check, Clock, HardDrive, Users, Sparkles } from 'lucide-react';
+import { Check, Clock, HardDrive, Users, Sparkles, FolderKanban, ListChecks, Contact, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,10 @@ export interface PlanCardData {
     package_price_yearly: number;
     package_price_monthly: number;
     storage_limit: number;
+    max_projects?: number;
+    max_tasks?: number;
+    max_clients?: number;
+    max_invoices?: number;
     trial: boolean;
     trial_days: number;
     orders_count?: number;
@@ -46,6 +50,15 @@ export function PlanCard({ plan, period, popular, current, showStatus, footer, c
             text: plan.number_of_users === -1 ? t('Unlimited users') : `${plan.number_of_users} ${t('users')}`,
         },
         { icon: HardDrive, text: `${formatStorage(plan.storage_limit)} ${t('storage')}` },
+        ...([
+            { icon: FolderKanban, value: plan.max_projects, one: t('projects'), all: t('Unlimited projects') },
+            { icon: ListChecks, value: plan.max_tasks, one: t('tasks'), all: t('Unlimited tasks') },
+            { icon: Contact, value: plan.max_clients, one: t('clients'), all: t('Unlimited clients') },
+            { icon: FileText, value: plan.max_invoices, one: t('invoices'), all: t('Unlimited invoices') },
+        ].filter((limit) => limit.value !== undefined && limit.value !== null).map((limit) => ({
+            icon: limit.icon,
+            text: limit.value === -1 ? limit.all : `${limit.value} ${limit.one}`,
+        }))),
         ...(plan.trial && plan.trial_days > 0
             ? [{ icon: Clock, text: `${plan.trial_days} ${t('days free trial')}` }]
             : []),

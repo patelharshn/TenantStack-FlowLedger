@@ -53,6 +53,14 @@ class DefultSetting extends Seeder
                 'currencySymbolSpace' => '0',
                 'currencySymbolPosition' => 'left',
 
+                // Invoice Settings
+                'invoice_prefix' => 'INV-',
+                'quote_prefix' => 'QUO-',
+                'invoice_next_number' => '1',
+                'quote_next_number' => '1',
+                'invoice_default_due_days' => '30',
+                'invoice_default_terms' => 'Payment is due within the number of days stated on the invoice.',
+
                 // SEO Settings
                 'metaKeywords' => 'tenant stack, saas, dashboard, admin, panel, management',
                 'metaTitle' => !empty(env('APP_NAME')) ? env('APP_NAME') . ' - Dashboard' : 'Tenant Stack - Dashboard',

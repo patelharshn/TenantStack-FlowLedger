@@ -28,7 +28,8 @@ class SettingController extends Controller
                 'globalSettings' => $globalSettings,
                 'emailProviders' => $emailProviders,
                 'notifications' => $notifications,
-                'cacheSize' => $this->getCacheSize()
+                'cacheSize' => $this->getCacheSize(),
+                'taxes' => \App\Models\Tax::select('id', 'name', 'rate')->where('created_by', creatorId())->orderBy('name')->get()
             ]);
         }
         else
@@ -193,6 +194,67 @@ class SettingController extends Controller
             }
 
             return redirect()->back()->with('success', __('Currency settings save successfully.'));
+        }
+        else
+        {
+            return back()->with('error', __('Permission denied'));
+        }
+    }
+
+    public function updateInvoiceSettings(Request $request)
+    {
+        if(Auth::user()->can('manage-invoice-settings'))
+        {
+            $request->validate([
+                'settings.invoice_prefix' => 'required|string|max:20',
+                'settings.quote_prefix' => 'required|string|max:20',
+                'settings.invoice_next_number' => 'required|integer|min:1',
+                'settings.quote_next_number' => 'required|integer|min:1',
+                'settings.invoice_default_terms' => 'nullable|string',
+                'settings.invoice_default_due_days' => 'required|integer|min:0|max:365',
+                'settings.invoice_default_tax' => ['nullable', \Illuminate\Validation\Rule::exists('taxes', 'id')->where('created_by', creatorId())],
+                'settings.invoice_footer' => 'nullable|string|max:1000',
+                'settings.invoice_company_address' => 'nullable|string|max:1000',
+                'settings.invoice_payment_methods' => 'nullable|array',
+                'settings.invoice_payment_methods.*' => 'in:stripe,paypal',
+                'settings.stripe_key' => 'nullable|string|max:255',
+                'settings.stripe_secret' => 'nullable|string|max:255',
+                'settings.paypal_client_id' => 'nullable|string|max:255',
+                'settings.paypal_secret_key' => 'nullable|string|max:255',
+                'settings.paypal_mode' => 'nullable|in:sandbox,live',
+            ], [
+                'settings.invoice_prefix.required' => __('Invoice prefix is required.'),
+                'settings.invoice_prefix.max' => __('Invoice prefix must not exceed 20 characters.'),
+                'settings.quote_prefix.required' => __('Quote prefix is required.'),
+                'settings.quote_prefix.max' => __('Quote prefix must not exceed 20 characters.'),
+                'settings.invoice_next_number.required' => __('Next invoice number is required.'),
+                'settings.invoice_next_number.integer' => __('Next invoice number must be a valid number.'),
+                'settings.invoice_next_number.min' => __('Next invoice number must be at least 1.'),
+                'settings.quote_next_number.required' => __('Next quote number is required.'),
+                'settings.quote_next_number.integer' => __('Next quote number must be a valid number.'),
+                'settings.quote_next_number.min' => __('Next quote number must be at least 1.'),
+                'settings.invoice_default_terms.string' => __('Default terms must be a valid string.'),
+                'settings.invoice_default_due_days.required' => __('Default due days is required.'),
+                'settings.invoice_default_due_days.integer' => __('Default due days must be a valid number.'),
+                'settings.invoice_default_due_days.min' => __('Default due days must be at least 0.'),
+                'settings.invoice_default_due_days.max' => __('Default due days must not exceed 365.'),
+                'settings.invoice_default_tax.exists' => __('The selected tax is invalid.'),
+                'settings.invoice_footer.max' => __('Footer must not exceed 1000 characters.'),
+                'settings.invoice_company_address.max' => __('Company address must not exceed 1000 characters.'),
+                'settings.invoice_payment_methods.*.in' => __('Payment method must be stripe or paypal.'),
+                'settings.paypal_mode.in' => __('PayPal mode must be sandbox or live.'),
+            ]);
+
+            $settings = $request->input('settings');
+            $settings['invoice_payment_methods'] = implode(',', $settings['invoice_payment_methods'] ?? []);
+
+            foreach ($settings as $key => $value) {
+                // Gateway keys are private; everything else follows the default public flag
+                $isPublic = !in_array($key, ['stripe_key', 'stripe_secret', 'paypal_client_id', 'paypal_secret_key', 'paypal_mode']);
+                setSetting($key, $value ?? '', creatorId(), $isPublic);
+            }
+
+            return redirect()->back()->with('success', __('Invoice settings save successfully.'));
         }
         else
         {

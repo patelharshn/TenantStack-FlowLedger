@@ -20,6 +20,10 @@ class Plan extends Model
         'package_price_yearly',
         'package_price_monthly',
         'storage_limit',
+        'max_projects',
+        'max_tasks',
+        'max_clients',
+        'max_invoices',
         'trial',
         'trial_days',
         'created_by',
@@ -32,6 +36,10 @@ class Plan extends Model
         'package_price_yearly' => 'decimal:2',
         'package_price_monthly' => 'decimal:2',
         'storage_limit' => 'integer',
+        'max_projects' => 'integer',
+        'max_tasks' => 'integer',
+        'max_clients' => 'integer',
+        'max_invoices' => 'integer',
     ];
 
     public function creator(): BelongsTo

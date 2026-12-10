@@ -21,6 +21,10 @@ interface Plan {
     description: string;
     number_of_users: number;
     storage_limit: number;
+    max_projects?: number;
+    max_tasks?: number;
+    max_clients?: number;
+    max_invoices?: number;
     package_price_yearly: number;
     package_price_monthly: number;
 }
@@ -183,6 +187,30 @@ export default function Subscribe({ plan, bankTransferEnabled, bankTransferInstr
                                 <span className="text-muted-foreground">{t('Storage')}</span>
                                 <span className="font-medium">{plan.storage_limit ? formatStorage(plan.storage_limit) : t('Unlimited')}</span>
                             </div>
+                            {plan.max_projects !== undefined && plan.max_projects !== null && (
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">{t('Projects')}</span>
+                                    <span className="font-medium">{plan.max_projects === -1 ? t('Unlimited') : plan.max_projects}</span>
+                                </div>
+                            )}
+                            {plan.max_tasks !== undefined && plan.max_tasks !== null && (
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">{t('Tasks')}</span>
+                                    <span className="font-medium">{plan.max_tasks === -1 ? t('Unlimited') : plan.max_tasks}</span>
+                                </div>
+                            )}
+                            {plan.max_clients !== undefined && plan.max_clients !== null && (
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">{t('Clients')}</span>
+                                    <span className="font-medium">{plan.max_clients === -1 ? t('Unlimited') : plan.max_clients}</span>
+                                </div>
+                            )}
+                            {plan.max_invoices !== undefined && plan.max_invoices !== null && (
+                                <div className="flex justify-between">
+                                    <span className="text-muted-foreground">{t('Invoices')}</span>
+                                    <span className="font-medium">{plan.max_invoices === -1 ? t('Unlimited') : plan.max_invoices}</span>
+                                </div>
+                            )}
                             {planExpireDate && (
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">{t('Current plan expires on')}</span>

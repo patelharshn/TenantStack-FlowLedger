@@ -22,6 +22,7 @@ interface Props {
         is_trial: boolean;
     } | null;
     recentUsers: { id: number; name: string; email: string; is_enable_login: boolean }[];
+    resourceUsage?: { key: string; label: string; used: number; limit: number }[];
 }
 
 const panel = 'min-w-0 rounded-2xl border border-border/60 bg-card p-4 shadow-sm sm:p-5';
@@ -38,7 +39,7 @@ function UsageBar({ percent }: { percent: number }) {
     );
 }
 
-export default function Dashboard({ stats, currentPlan, recentUsers = [] }: Props) {
+export default function Dashboard({ stats, currentPlan, recentUsers = [], resourceUsage = [] }: Props) {
     const { t } = useTranslation();
 
     const unlimitedUsers = stats.user_limit === -1;
@@ -135,6 +136,22 @@ export default function Dashboard({ stats, currentPlan, recentUsers = [] }: Prop
                             </div>
                             <UsageBar percent={storagePercent} />
                         </div>
+
+                        {resourceUsage.map((resource) => {
+                            const unlimited = resource.limit === -1;
+                            const percent = unlimited ? 0 : resource.limit === 0 ? 100 : (resource.used / resource.limit) * 100;
+                            return (
+                                <div key={resource.key} className="space-y-2">
+                                    <div className="flex items-center justify-between text-sm">
+                                        <span className="font-medium">{t(resource.label)}</span>
+                                        <span className="text-muted-foreground">
+                                            {resource.used} / {unlimited ? t('Unlimited') : resource.limit}
+                                        </span>
+                                    </div>
+                                    <UsageBar percent={percent} />
+                                </div>
+                            );
+                        })}
                     </section>
 
                     <section className={cn(panel, 'lg:col-span-2')}>

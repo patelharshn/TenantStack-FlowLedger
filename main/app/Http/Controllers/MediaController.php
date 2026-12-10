@@ -384,6 +384,23 @@ class MediaController extends Controller
             ], 422);
         }
 
+        // storage_limit is stored in KB, 0 (or -1) means unlimited
+        $limitKb = (int) $creator->storage_limit;
+        if ($limitKb > 0) {
+            $usedBytes = (int) Media::where('created_by', $creator->id)->sum('size');
+            $uploadBytes = 0;
+            foreach ((array) $files as $file) {
+                $uploadBytes += $file ? (int) $file->getSize() : 0;
+            }
+
+            if ($usedBytes + $uploadBytes > $limitKb * 1024) {
+                return response()->json([
+                    'message' => __('Storage limit exceeded.'),
+                    'errors' => [__('You have reached the storage limit of your plan. Please upgrade your plan.')]
+                ], 422);
+            }
+        }
+
         return null;
     }
 

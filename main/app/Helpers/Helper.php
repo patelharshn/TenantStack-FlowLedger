@@ -319,6 +319,54 @@ if (!function_exists('canCreateUser')) {
     }
 }
 
+// Plan resource limit check (projects, tasks, clients, invoices)
+if (!function_exists('canCreateResource')) {
+    function canCreateResource($table, $limitField, $userId = null)
+    {
+        $user = $userId ? User::find($userId) : Auth::user();
+
+        if (!$user) {
+            return ['can_create' => false, 'message' => __('User not found')];
+        }
+
+        if ($user->type == 'superadmin') {
+            return ['can_create' => true];
+        }
+
+        $creator = $user->type == 'company' ? $user : User::find($user->created_by);
+
+        if (!$creator) {
+            return ['can_create' => false, 'message' => __('Creator not found')];
+        }
+
+        if (!$creator->active_plan
+            || !\Illuminate\Support\Facades\Schema::hasTable('plans')
+            || !\Illuminate\Support\Facades\Schema::hasColumn('plans', $limitField)
+            || !\Illuminate\Support\Facades\Schema::hasTable($table)) {
+            return ['can_create' => true];
+        }
+
+        $plan = \App\Models\Plan::find($creator->active_plan);
+
+        if (!$plan || $plan->$limitField === null || (int) $plan->$limitField == -1) {
+            return ['can_create' => true];
+        }
+
+        $query = \Illuminate\Support\Facades\DB::table($table)->where('created_by', $creator->id);
+
+        // Quotes do not count towards the invoice limit
+        if ($table == 'invoices' && \Illuminate\Support\Facades\Schema::hasColumn('invoices', 'type')) {
+            $query->where('type', 'invoice');
+        }
+
+        if ($query->count() >= (int) $plan->$limitField) {
+            return ['can_create' => false, 'message' => __('You have reached the maximum :resource limit of your plan. Please upgrade your plan.', ['resource' => __(str_replace('_', ' ', $table))])];
+        }
+
+        return ['can_create' => true];
+    }
+}
+
 // use coupon
 if (!function_exists('recordCouponUsage')) {
     function recordCouponUsage($couponId, $userId, $orderId = null)
@@ -432,6 +480,34 @@ if (!function_exists('SetConfigEmail')) {
         } catch (\Exception $e) {
             throw new \Exception($e->getMessage());
         }
+    }
+}
+
+// Money formatting for server rendered output (PDF, email) using the same company settings as the frontend formatCurrency()
+if (!function_exists('formatCompanyCurrency')) {
+    function formatCompanyCurrency($amount, $user_id = null, $currencyCode = null)
+    {
+        $settings = getCompanyAllSetting($user_id);
+
+        $decimalPlaces = (int) ($settings['decimalFormat'] ?? 2);
+        $decimalSeparator = $settings['decimalSeparator'] ?? '.';
+        $thousandsSeparator = $settings['thousandsSeparator'] ?? ',';
+        $floatNumber = ($settings['floatNumber'] ?? '1') !== '0';
+        $symbolSpace = ($settings['currencySymbolSpace'] ?? '0') === '1';
+        $symbolPosition = $settings['currencySymbolPosition'] ?? 'before';
+        $symbol = !empty($currencyCode) ? $currencyCode : ($settings['currencySymbol'] ?? '$');
+
+        $number = (float) $amount;
+        if (!$floatNumber) {
+            $number = floor($number);
+        }
+
+        $formatted = number_format($number, $decimalPlaces, $decimalSeparator, $thousandsSeparator === 'none' ? '' : $thousandsSeparator);
+        $space = $symbolSpace ? ' ' : '';
+
+        return $symbolPosition === 'before'
+            ? $symbol . $space . $formatted
+            : $formatted . $space . $symbol;
     }
 }
 
